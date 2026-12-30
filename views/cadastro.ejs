@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro | Auto Parts</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="tela-login">
+
+  <form class="card-login" method="POST" action="/cadastro">
+
+    <div class="logo-login">
+      <img src="/images/logo.png" alt="Logo" class="logo-imagem">
+      <h1><span class="texto-vermelho">AUTO </span>PARTS</h1>
+      <p>Crie uma conta</p>
+    </div>
+
+    <% if (erro) { %>
+      <div class="alerta erro">
+        <%= erro %>
+      </div>
+      <% } %>
+
+        <label>Nome completo</label>
+        <input type="text" name="nome" placeholder="Digite seu nome completo" required autofocus>
+
+        <label>Usuário</label>
+        <input type="text" name="usuario" placeholder="Crie um usuário" required>
+
+        <label>Senha</label>
+        <input type="password" name="senha" placeholder="Crie uma senha" required>
+
+        <label>Confirmar senha</label>
+        <input type="password" name="confirmarSenha" placeholder="Digite a senha novamente" required>
+
+        <button type="submit" class="btn btn-primario largura-total">
+          Criar conta
+        </button>
+
+        <p class="dica">
+          Já possui uma conta?
+          <a href="/login">Fazer login</a>
+        </p>
+
+  </form>
+
+</body>
+
+</html>

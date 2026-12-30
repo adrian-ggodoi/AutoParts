@@ -1,0 +1,132 @@
+<%- include('partials/header', { titulo: 'Saída de Produtos' }) %>
+<%- include('partials/menu', { titulo: 'Saída de Produtos' }) %>
+
+<% if (erro) { %>
+  <div class="alerta erro"><%= erro %></div>
+<% } %>
+
+<% if (sucesso) { %>
+  <div class="alerta ok"><%= sucesso %></div>
+<% } %>
+<% if (aviso) { %>
+  <div class="alerta aviso"><%= aviso %></div>
+<% } %>
+
+<section class="painel">
+  <h2>Registrar venda</h2>
+
+  <form method="POST" action="/estoque/saida" id="formSaida">
+    <div id="avisoEstoqueCarrinho" class="alerta aviso" hidden></div>
+    <div class="campo">
+      <label>Buscar cliente por nome, CPF, telefone ou e-mail *</label>
+      <input type="search" id="buscaClienteSaida" required placeholder="Digite para buscar cliente" autocomplete="off">
+      <select name="cliente_id" id="clienteSaida">
+        <option value="">Selecione o cliente</option>
+        <% clientes.forEach(function(c) { %>
+          <option value="<%= c.id %>" data-search="<%= [c.nome,c.cpf,c.telefone,c.email].filter(Boolean).join(' ') %>"><%= c.nome %> — <%= c.cpf || 'sem CPF' %> — <%= c.telefone || 'sem telefone' %> — <%= c.email || 'sem e-mail' %></option>
+        <% }); %>
+      </select>
+    </div>
+
+    <br>
+
+    <div class="painel-interno">
+      <h3>Carrinho</h3>
+      
+      <div class="form-grid">
+        <div class="campo">
+          <label>Buscar produto por nome, código, marca ou descrição</label>
+          <input type="search" id="buscaProdutoSaida" placeholder="Digite para buscar produto" autocomplete="off">
+          <select id="produtoSaida">
+            <option value="">Selecione o produto</option>
+            <% produtos.forEach(function(p) { %>
+              <option
+                value="<%= p.id %>"
+                data-codigo="<%= p.codigo %>"
+                data-nome="<%= p.nome %>"
+                data-estoque="<%= p.quantidade %>"
+                data-minimo="<%= p.estoque_minimo %>"
+                data-preco="<%= Number(p.preco_venda_calculado || 0).toFixed(2) %>" data-search="<%= [p.nome,p.codigo,p.marca,p.descricao].filter(Boolean).join(' ') %>">
+                <%= p.codigo %> — <%= p.nome %> (estoque: <%= p.quantidade %>)
+              </option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label>Quantidade</label>
+          <input type="number" id="quantidadeSaida" min="1" value="1">
+        </div>
+
+        <div class="campo">
+          <label>Preço de venda (R$)</label>
+          <input type="number" id="precoVendaSaida" step="0.01" readonly>
+        </div>
+
+        <div class="campo">
+          <label>Frete (R$)</label>
+          <input type="number" id="freteSaida" name="frete" min="0" step="0.01" value="0">
+        </div>
+
+        <div class="acoes-form">
+          <button type="button" class="btn btn-primario" id="adicionarCarrinhoSaida">Adicionar ao carrinho</button>
+        </div>
+      </div>
+
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Valor total</th><th>Ação</th></tr>
+          </thead>
+          <tbody id="carrinhoSaida">
+            <tr><td colspan="5" class="vazio">Nenhuma peça adicionada.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="acoes-form totais-carrinho resumo-pdv">
+        <div>
+          <strong>Valor dos produtos: R$ <span id="totalProdutosSaida">0,00</span></strong>
+        </div>
+        <div>
+          <strong>Valor do frete: R$ <span id="totalFreteSaida">0,00</span></strong>
+        </div>
+        <div>
+          <strong>Total da venda: R$ <span id="totalSaida">0,00</span></strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="camposCarrinhoSaida"></div>
+
+    <div class="acoes-form finalizar-pdv">
+      <button type="submit" class="btn btn-primario">Finalizar venda</button>
+    </div>
+  </form>
+</section>
+
+<section class="painel">
+  <h2>Últimas saídas</h2>
+  <table>
+    <thead><tr><th>Data</th><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Valor total</th><th>Cliente</th><th>Usuário</th></tr></thead>
+    <tbody>
+      <% ultimas.forEach(function(s) { %>
+        <tr>
+          <td><%= new Date(s.data).toLocaleString('pt-BR') %></td>
+          <td><%= s.codigo %> — <%= s.produto %></td>
+          <td><%= s.quantidade %></td>
+          <td>R$ <%= Number(s.preco_venda || 0).toFixed(2) %></td>
+          <td>R$ <%= ((Number(s.preco_venda) || 0) * (Number(s.quantidade) || 0)).toFixed(2) %></td>
+          <td><%= s.cliente || '-' %></td>
+          <td><%= s.usuario || '-' %></td>
+        </tr>
+      <% }); %>
+
+      <% if (ultimas.length === 0) { %>
+        <tr><td colspan="7" class="vazio">Nenhuma venda registrada.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('partials/footer') %>

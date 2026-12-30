@@ -1,0 +1,54 @@
+<%- include('partials/header', { titulo: 'Usuários' }) %>
+<%- include('partials/menu', { titulo: 'Usuários' }) %>
+
+<% if (erro) { %><div class="alerta erro"><%= erro %></div><% } %>
+
+<section class="painel">
+  <h2><%= editando ? 'Editar usuário' : 'Cadastrar usuário' %></h2>
+  <form method="POST" action="/usuarios/salvar" class="form-grid">
+    <input type="hidden" name="id" value="<%= editando ? editando.id : '' %>">
+    <div class="campo"><label>Nome *</label><input type="text" name="nome" value="<%= editando ? editando.nome : '' %>" required></div>
+    <div class="campo"><label>Usuário *</label><input type="text" name="usuario" value="<%= editando ? editando.usuario : '' %>" required></div>
+    <div class="campo">
+      <label>Senha <%= editando ? '(deixe em branco para ficar a mesma)' : '*' %></label>
+      <input type="password" name="senha" <%= editando ? '' : 'required' %>>
+    </div>
+    <div class="campo">
+      <label>Tipo de perfil</label>
+      <select name="tipo">
+        <option value="funcionario" <%= editando && editando.tipo === 'funcionario' ? 'selected' : '' %>>Funcionário</option>
+        <option value="admin" <%= editando && editando.tipo === 'admin' ? 'selected' : '' %>>Administrador</option>
+      </select>
+    </div>
+    <div class="acoes-form">
+      <button class="btn btn-primario"><%= editando ? 'Salvar alterações' : 'Cadastrar' %></button>
+      <% if (editando) { %><a href="/usuarios" class="btn btn-secundario">Cancelar</a><% } %>
+    </div>
+  </form>
+</section>
+
+<section class="painel">
+  <h2>Usuários do sistema</h2>
+  <div class="tabela-rolagem">
+    <table>
+      <thead><tr><th>#</th><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Cadastro</th><th>Ações</th></tr></thead>
+      <tbody>
+        <% usuarios.forEach(function(u) { %>
+        <tr>
+          <td><%= u.id %></td><td><%= u.nome %></td><td><%= u.usuario %></td>
+          <td><span class="tag <%= u.tipo === 'admin' ? 'info' : 'ok' %>"><%= u.tipo === 'admin' ? 'Administrador' : 'Funcionário' %></span></td>
+          <td><%= new Date(u.criado_em).toLocaleDateString('pt-BR') %></td>
+          <td class="acoes">
+            <a class="btn btn-mini" href="/usuarios?editar=<%= u.id %>">Editar</a>
+            <% if (u.id !== usuario.id) { %>
+            <a class="btn btn-mini btn-perigo" href="/usuarios/excluir/<%= u.id %>" onclick="return confirmarExclusao('usuário')">Excluir</a>
+            <% } %>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

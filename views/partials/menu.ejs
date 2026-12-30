@@ -1,0 +1,67 @@
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <img src="/images/logo.png" alt="Logo" class="logo-imagem">
+    <div>
+      <strong>AUTO <span class="texto-vermelho">PARTS</span></strong>
+      <small>CONTROLE DE ESTOQUE</small>
+    </div>
+  </div>
+  
+      <nav class="menu">
+        <a href="/dashboard" class="<%= rota === '/dashboard' ? 'ativo' : '' %>">Dashboard</a>
+
+        <div class="menu-grupo">
+          <span class="menu-grupo-titulo">Cadastros</span>
+          <div class="menu-submenu">
+            <a href="/clientes" class="<%= rota === '/clientes' ? 'ativo' : '' %>">Clientes</a>
+            <a href="/fornecedores" class="<%= rota === '/fornecedores' ? 'ativo' : '' %>">Fornecedores</a>
+            <% if (usuario && usuario.tipo==='admin' ) { %>
+              <a href="/produtos" class="<%= rota === '/produtos' ? 'ativo' : '' %>">Produtos</a>
+              <% } %>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <span class="menu-grupo-titulo">Produtos</span>
+          <div class="menu-submenu">
+            <% if (usuario && usuario.tipo==='admin' ) { %>
+              <a href="/categorias" class="<%= rota === '/categorias' ? 'ativo' : '' %>">Categorias</a>
+              <% } %>
+                <a href="/estoque/entrada" class="<%= rota === '/estoque/entrada' ? 'ativo' : '' %>">Entrada</a>
+                <a href="/estoque/saida" class="<%= rota === '/estoque/saida' ? 'ativo' : '' %>">Saída</a>
+                <a href="/produtos/consulta" class="<%= rota === '/produtos/consulta' ? 'ativo' : '' %>">Consulta</a>
+                <a href="/historico" class="<%= rota === '/historico' ? 'ativo' : '' %>">Histórico</a>
+                <a href="/relatorios" class="<%= rota === '/relatorios' ? 'ativo' : '' %>">Relatórios</a>
+          </div>
+        </div>
+
+        <% if (usuario && usuario.tipo==='admin' ) { %>
+          <div class="menu-grupo">
+            <span class="menu-grupo-titulo">Administração</span>
+            <div class="menu-submenu">
+              <a href="/usuarios" class="<%= rota === '/usuarios' ? 'ativo' : '' %>">Usuários</a>
+            </div>
+          </div>
+          <% } %>
+
+            <a href="/sair" class="sair">Sair da conta</a>
+      </nav>
+</aside>
+
+<div class="conteudo">
+  <header class="topo">
+    <button class="btn-menu" id="btnMenu">☰</button>
+    <button type="button" class="btn btn-secundario" id="alternarTema" aria-label="Alternar tema">Tema claro</button>
+    <h1>
+      <%= typeof titulo !=='undefined' ? titulo : '' %>
+    </h1>
+    <div class="usuario-topo">
+      <span>
+        <%= usuario.nome %>
+      </span>
+      <small>
+        <%= usuario.tipo==='admin' ? 'Administrador' : 'Funcionário' %>
+      </small>
+    </div>
+  </header>
+  <main class="main">

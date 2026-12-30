@@ -1,0 +1,56 @@
+<%- include('partials/header', { titulo: 'Cadastro de Clientes' }) %>
+<%- include('partials/menu', { titulo: 'Cadastro de Clientes' }) %>
+
+<% if (erro) { %><div class="alerta erro"><%= erro %></div><% } %>
+
+<section class="painel">
+  <h2><%= editando ? 'Editar cliente' : 'Cadastrar cliente' %></h2>
+  <form method="POST" action="/clientes/salvar" class="form-grid">
+    <input type="hidden" name="id" value="<%= editando ? editando.id : '' %>">
+    <div class="campo"><label>Nome *</label><input type="text" name="nome" value="<%= editando ? editando.nome : '' %>" required></div>
+    <div class="campo"><label>CPF</label><input type="text" name="cpf" data-validar="cpf" value="<%= editando ? (editando.cpf || '') : '' %>"></div>
+    <div class="campo"><label>Telefone</label><input type="text" name="telefone" data-validar="telefone" value="<%= editando ? (editando.telefone || '') : '' %>"></div>
+    <div class="campo"><label>E-mail</label><input type="email" name="email" data-validar="email" value="<%= editando ? (editando.email || '') : '' %>"></div>
+    <div class="campo"><label>CEP</label><input type="text" name="cep" data-cep="true" maxlength="9" value="<%= editando ? (editando.cep || '') : '' %>"></div>
+    <div class="campo"><label>Estado</label><select name="estado"><option value="">Selecione o estado</option><option value="AC" <%= editando && editando.estado === 'AC' ? 'selected' : '' %>>AC</option><option value="AL" <%= editando && editando.estado === 'AL' ? 'selected' : '' %>>AL</option><option value="AP" <%= editando && editando.estado === 'AP' ? 'selected' : '' %>>AP</option><option value="AM" <%= editando && editando.estado === 'AM' ? 'selected' : '' %>>AM</option><option value="BA" <%= editando && editando.estado === 'BA' ? 'selected' : '' %>>BA</option><option value="CE" <%= editando && editando.estado === 'CE' ? 'selected' : '' %>>CE</option><option value="DF" <%= editando && editando.estado === 'DF' ? 'selected' : '' %>>DF</option><option value="ES" <%= editando && editando.estado === 'ES' ? 'selected' : '' %>>ES</option><option value="GO" <%= editando && editando.estado === 'GO' ? 'selected' : '' %>>GO</option><option value="MA" <%= editando && editando.estado === 'MA' ? 'selected' : '' %>>MA</option><option value="MT" <%= editando && editando.estado === 'MT' ? 'selected' : '' %>>MT</option><option value="MS" <%= editando && editando.estado === 'MS' ? 'selected' : '' %>>MS</option><option value="MG" <%= editando && editando.estado === 'MG' ? 'selected' : '' %>>MG</option><option value="PA" <%= editando && editando.estado === 'PA' ? 'selected' : '' %>>PA</option><option value="PB" <%= editando && editando.estado === 'PB' ? 'selected' : '' %>>PB</option><option value="PR" <%= editando && editando.estado === 'PR' ? 'selected' : '' %>>PR</option><option value="PE" <%= editando && editando.estado === 'PE' ? 'selected' : '' %>>PE</option><option value="PI" <%= editando && editando.estado === 'PI' ? 'selected' : '' %>>PI</option><option value="RJ" <%= editando && editando.estado === 'RJ' ? 'selected' : '' %>>RJ</option><option value="RN" <%= editando && editando.estado === 'RN' ? 'selected' : '' %>>RN</option><option value="RS" <%= editando && editando.estado === 'RS' ? 'selected' : '' %>>RS</option><option value="RO" <%= editando && editando.estado === 'RO' ? 'selected' : '' %>>RO</option><option value="RR" <%= editando && editando.estado === 'RR' ? 'selected' : '' %>>RR</option><option value="SC" <%= editando && editando.estado === 'SC' ? 'selected' : '' %>>SC</option><option value="SP" <%= editando && editando.estado === 'SP' ? 'selected' : '' %>>SP</option><option value="SE" <%= editando && editando.estado === 'SE' ? 'selected' : '' %>>SE</option><option value="TO" <%= editando && editando.estado === 'TO' ? 'selected' : '' %>>TO</option></select></div>
+    <div class="campo"><label>Cidade</label><input type="text" name="cidade" value="<%= editando ? (editando.cidade || '') : '' %>"></div>
+    <div class="campo"><label>Bairro</label><input type="text" name="bairro" value="<%= editando ? (editando.bairro || '') : '' %>"></div>
+    <div class="campo"><label>Rua</label><input type="text" name="rua" value="<%= editando ? (editando.rua || '') : '' %>"></div>
+    <div class="campo"><label>Número</label><input type="text" name="numero" value="<%= editando ? (editando.numero || '') : '' %>"></div>
+    <div class="acoes-form">
+      <button class="btn btn-primario"><%= editando ? 'Salvar alterações' : 'Cadastrar' %></button>
+      <% if (editando) { %><a href="/clientes" class="btn btn-secundario">Cancelar</a><% } %>
+    </div>
+  </form>
+</section>
+
+<section class="painel">
+  <h2>Clientes cadastrados (<%= clientes.length %>)</h2>
+  <form method="GET" action="/clientes" class="filtros">
+    <input type="text" name="busca" placeholder="Buscar por nome, CPF/CNPJ ou telefone" value="<%= busca %>">
+    <button class="btn btn-primario">Pesquisar</button>
+    <a href="/clientes" class="btn btn-secundario">Limpar</a>
+  </form>
+  <div class="tabela-rolagem">
+  <table>
+    <thead><tr><th>#</th><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th><th>E-mail</th><th>CEP</th><th>Estado</th><th>Cidade</th><th>Bairro</th><th>Rua</th><th>Número</th><th>Ações</th></tr></thead>
+    <tbody>
+      <% clientes.forEach(function(c) { %>
+      <tr>
+        <td><%= c.id %></td><td><%= c.nome %></td><td><%= c.cpf || '-' %></td>
+        <td><%= c.telefone || '-' %></td><td><%= c.email || '-' %></td>
+        <td><%= c.cep || '-' %></td><td><%= c.estado || '-' %></td><td><%= c.cidade || '-' %></td>
+        <td><%= c.bairro || '-' %></td><td><%= c.rua || '-' %></td><td><%= c.numero || '-' %></td>
+        <td class="acoes">
+          <a class="btn btn-mini" href="/clientes?editar=<%= c.id %>">Editar</a>
+          <a class="btn btn-mini btn-perigo" href="/clientes/excluir/<%= c.id %>" onclick="return confirmarExclusao('cliente')">Excluir</a>
+        </td>
+      </tr>
+      <% }); %>
+      <% if (clientes.length === 0) { %><tr><td colspan="7" class="vazio">Nenhum cliente.</td></tr><% } %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

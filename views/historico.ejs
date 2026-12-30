@@ -1,0 +1,50 @@
+<%- include('partials/header', { titulo: 'Histórico de Movimentações' }) %>
+<%- include('partials/menu', { titulo: 'Histórico de Movimentações' }) %>
+
+<section class="painel">
+  <form method="GET" action="/historico" class="filtros">
+    <input type="search" id="buscaProdutoHistorico" list="opcoesProdutoHistorico" placeholder="Digite para buscar produto" autocomplete="off" value="<%= (produtos.find(function(p) { return String(p.id) === String(filtros.produto_id); }) || {}).id ? ((produtos.find(function(p) { return String(p.id) === String(filtros.produto_id); }).codigo || '') + ' — ' + produtos.find(function(p) { return String(p.id) === String(filtros.produto_id); }).nome) : '' %>">
+    <datalist id="opcoesProdutoHistorico">
+      <% produtos.forEach(function(p) { %>
+        <option value="<%= p.codigo %> — <%= p.nome %>"></option>
+      <% }); %>
+    </datalist>
+    <select name="produto_id" id="produtoHistorico" aria-label="Produto" style="display:none">
+      <option value="">Todos os produtos</option>
+      <% produtos.forEach(function(p) { %>
+        <option value="<%= p.id %>" data-search="<%= [p.codigo,p.nome].filter(Boolean).join(' ') %>" <%= String(filtros.produto_id) === String(p.id) ? 'selected' : '' %>><%= p.codigo %> — <%= p.nome %></option>
+      <% }); %>
+    </select>
+    <select name="tipo">
+      <option value="">Entradas e saídas</option>
+      <option value="Entrada" <%= filtros.tipo === 'Entrada' ? 'selected' : '' %>>Somente entradas</option>
+      <option value="Saida" <%= filtros.tipo === 'Saida' ? 'selected' : '' %>>Somente saídas</option>
+    </select>
+    <input type="date" name="inicio" value="<%= filtros.inicio || '' %>">
+    <input type="date" name="fim" value="<%= filtros.fim || '' %>">
+    <button class="btn btn-primario">Filtrar</button>
+    <a href="/historico" class="btn btn-secundario">Limpar</a>
+  </form>
+
+  <div class="tabela-rolagem">
+  <table>
+    <thead><tr><th>Data</th><th>Tipo</th><th>Código</th><th>Produto</th><th>Qtd.</th><th>Cliente / Fornecedor</th><th>Usuário</th></tr></thead>
+    <tbody>
+      <% movimentacoes.forEach(function(m) { %>
+      <tr>
+        <td><%= new Date(m.data).toLocaleString('pt-BR') %></td>
+        <td><span class="tag <%= m.tipo === 'Entrada' ? 'ok' : 'info' %>"><%= m.tipo %></span></td>
+        <td><%= m.codigo %></td>
+        <td><%= m.produto %></td>
+        <td><%= m.quantidade %></td>
+        <td><%= m.parceiro ? (m.parceiro_tipo + ': ' + m.parceiro) : '-' %></td>
+        <td><%= m.usuario || '-' %></td>
+      </tr>
+      <% }); %>
+      <% if (movimentacoes.length === 0) { %><tr><td colspan="7" class="vazio">Nenhuma movimentação encontrada.</td></tr><% } %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

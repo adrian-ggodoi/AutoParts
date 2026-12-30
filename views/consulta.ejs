@@ -1,0 +1,45 @@
+<%- include('partials/header', { titulo: 'Consulta de Estoque' }) %>
+<%- include('partials/menu', { titulo: 'Consulta de Estoque' }) %>
+
+<section class="painel">
+  <form method="GET" action="/produtos/consulta" class="filtros">
+    <input type="search" name="busca" id="buscaConsultaProduto" list="opcoesConsultaProduto" placeholder="Digite para buscar produto" value="<%= filtros.busca || '' %>" autocomplete="off">
+    <datalist id="opcoesConsultaProduto">
+      <% produtosSugestoes.forEach(function(p) { %>
+        <option value="<%= p.nome %>" label="Código: <%= p.codigo %><%= p.marca ? ' — ' + p.marca : '' %>"></option>
+        <option value="<%= p.codigo %>" label="Produto: <%= p.nome %>"></option>
+      <% }); %>
+    </datalist>
+    <select name="categoria_id">
+      <option value="">Todas as categorias</option>
+      <% categorias.forEach(function(c) { %>
+        <option value="<%= c.id %>" <%= String(filtros.categoria_id) === String(c.id) ? 'selected' : '' %>><%= c.nome %></option>
+      <% }); %>
+    </select>
+    <button class="btn btn-primario">Pesquisar</button>
+    <a href="/produtos/consulta" class="btn btn-secundario">Limpar</a>
+  </form>
+
+  <div class="tabela-rolagem">
+  <table>
+    <thead>
+      <tr><th>Código</th><th>Produto</th><th>Descrição</th><th>Categoria</th><th>Marca</th><th>Qtd.</th></tr>
+    </thead>
+    <tbody>
+      <% produtos.forEach(function(p) { %>
+      <tr>
+        <td><%= p.codigo %></td>
+        <td><%= p.nome %></td>
+        <td><%= p.descricao || '-' %></td>
+        <td><%= p.categoria_nome || '-' %></td>
+        <td><%= p.marca || '-' %></td>
+        <td><%= p.quantidade %></td>
+      </tr>
+      <% }); %>
+      <% if (produtos.length === 0) { %><tr><td colspan="6" class="vazio">Nenhum produto encontrado.</td></tr><% } %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

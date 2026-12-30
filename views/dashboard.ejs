@@ -1,0 +1,60 @@
+<%- include('partials/header', { titulo: 'Dashboard' }) %>
+<%- include('partials/menu', { titulo: 'Dashboard' }) %>
+
+<div class="cards">
+  <div class="card"><span class="card-label">Clientes cadastrados</span><strong class="card-valor"><%= clientes %></strong></div>
+  <div class="card"><span class="card-label">Fornecedores cadastrados</span><strong class="card-valor"><%= fornecedores %></strong></div>
+  <div class="card"><span class="card-label">Produtos cadastrados</span><strong class="card-valor"><%= stats.total %></strong></div>
+  <div class="card"><span class="card-label">Estoque baixo</span><strong class="card-valor"><%= stats.baixo || 0 %></strong></div>
+  <div class="card"><span class="card-label">Sem estoque</span><strong class="card-valor"><%= stats.sem_estoque || 0 %></strong></div>
+</div>
+
+<div class="grid-2">
+  <section class="painel">
+    <h2>Estoque baixo ou sem estoque</h2>
+    <% if (produtosBaixo.length === 0) { %>
+      <p class="vazio">Nenhum produto abaixo do estoque mínimo.</p>
+    <% } else { %>
+    <table>
+      <thead><tr><th>Código</th><th>Produto</th><th>Qtd.</th><th>Mínimo</th><th>Status</th></tr></thead>
+      <tbody>
+        <% produtosBaixo.forEach(function(p) { %>
+        <tr>
+          <td><%= p.codigo %></td>
+          <td><%= p.nome %></td>
+          <td><%= p.quantidade %></td>
+          <td><%= p.estoque_minimo %></td>
+          <td>
+            <% if (p.quantidade <= 0) { %><span class="tag perigo">Sem estoque</span>
+            <% } else { %><span class="tag aviso">Estoque baixo</span><% } %>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </section>
+
+  <section class="painel">
+    <h2>Últimas movimentações</h2>
+    <% if (movimentacoes.length === 0) { %>
+      <p class="vazio">Nenhuma movimentação registrada.</p>
+    <% } else { %>
+    <table>
+      <thead><tr><th>Produto</th><th>Tipo</th><th>Qtd.</th><th>Data</th></tr></thead>
+      <tbody>
+        <% movimentacoes.forEach(function(m) { %>
+        <tr>
+          <td><%= m.produto %></td>
+          <td><span class="tag <%= m.tipo === 'Entrada' ? 'ok' : 'info' %>"><%= m.tipo %></span></td>
+          <td><%= m.quantidade %></td>
+          <td><%= new Date(m.data).toLocaleString('pt-BR') %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

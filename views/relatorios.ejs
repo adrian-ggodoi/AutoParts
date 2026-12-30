@@ -1,0 +1,71 @@
+<%- include('partials/header', { titulo: 'Relatório das Movimentações' }) %>
+<%- include('partials/menu', { titulo: 'Relatório das Movimentações' }) %>
+
+<section class="painel sem-impressao">
+  <form method="GET" action="/relatorios" class="filtros">
+    <select name="tipo">
+      <option value="estoque" <%= tipo === 'estoque' ? 'selected' : '' %>>Estoque atual</option>
+      <option value="baixo" <%= tipo === 'baixo' ? 'selected' : '' %>>Estoque baixo</option>
+      <option value="entradas" <%= tipo === 'entradas' ? 'selected' : '' %>>Entradas por período</option>
+      <option value="saidas" <%= tipo === 'saidas' ? 'selected' : '' %>>Saídas por período</option>
+      <option value="mais_vendidos" <%= tipo === 'mais_vendidos' ? 'selected' : '' %>>Produtos mais vendidos</option>
+    </select>
+    <input type="date" name="inicio" value="<%= inicio %>">
+    <input type="date" name="fim" value="<%= fim %>">
+    <button class="btn btn-primario">Filtrar</button>
+    <button type="button" class="btn btn-secundario" onclick="window.print()">Imprimir em PDF</button>
+  </form>
+</section>
+
+<section class="painel">
+  <h2><%= titulo %></h2>
+  <div class="tabela-rolagem">
+  <table>
+    <% if (tipo === 'estoque' || tipo === 'baixo') { %>
+      <thead><tr><th>Código</th><th>Produto</th><th>Categoria</th><th>Marca</th><th>Qtd.</th><th>Mín.</th><th>Preço de compra</th><th>Lucro</th><th>Preço de venda</th><th>Status <button type="button" class="btn btn-mini btn-secundario" id="ordenarEstoque" data-ordem="normal" title="Alternar ordenação">Normal primeiro ↕</button></th></tr></thead>
+      <tbody>
+        <% (tipo === 'estoque' || tipo === 'baixo' ? dados.slice().sort(function(a,b){ const baixoA = Number(a.quantidade) <= Number(a.estoque_minimo); const baixoB = Number(b.quantidade) <= Number(b.estoque_minimo); return baixoA === baixoB ? 0 : (baixoA ? 1 : -1); }) : dados).forEach(function(p) { %>
+        <tr>
+          <td><%= p.codigo %></td><td><%= p.nome %></td><td><%= p.categoria_nome || '-' %></td><td><%= p.marca || '-' %></td>
+          <td><%= p.quantidade %></td><td><%= p.estoque_minimo %></td><td>R$ <%= Number(p.ultimo_preco_compra || 0).toFixed(2) %></td><td><%= Number(p.porcentagem_lucro || 0).toFixed(2) %>%</td><td>R$ <%= Number(p.preco_venda_calculado || 0).toFixed(2) %></td>
+          <td>
+            <% if (p.quantidade <= 0) { %><span class="tag perigo">Sem estoque</span><% } else if (p.quantidade <= p.estoque_minimo) { %><span class="tag aviso">Baixo</span><% } else { %><span class="tag ok">Normal</span><% } %>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    <% } else if (tipo === 'entradas') { %>
+      <thead><tr><th>Data</th><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Total da compra</th><th>Fornecedor</th><th>Usuário</th></tr></thead>
+      <tbody>
+        <% dados.forEach(function(e) { %>
+        <tr>
+          <td><%= new Date(e.data).toLocaleString('pt-BR') %></td><td><%= e.codigo %> — <%= e.produto %></td>
+          <td><%= e.quantidade %></td><td>R$ <%= Number(e.preco_compra || 0).toFixed(2) %></td><td>R$ <%= ((Number(e.preco_compra) || 0) * (Number(e.quantidade) || 0)).toFixed(2) %></td>
+          <td><%= e.fornecedor || '-' %></td><td><%= e.usuario || '-' %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    <% } else if (tipo === 'saidas') { %>
+      <thead><tr><th>Data</th><th>Produto</th><th>Qtd.</th><th>Valor unit.</th><th>Total da venda</th><th>Cliente</th><th>Usuário</th></tr></thead>
+      <tbody>
+        <% dados.forEach(function(s) { %>
+        <tr>
+          <td><%= new Date(s.data).toLocaleString('pt-BR') %></td><td><%= s.codigo %> — <%= s.produto %></td>
+          <td><%= s.quantidade %></td><td>R$ <%= Number(s.preco_venda || 0).toFixed(2) %></td><td>R$ <%= ((Number(s.preco_venda) || 0) * (Number(s.quantidade) || 0)).toFixed(2) %></td><td><%= s.cliente || '-' %></td><td><%= s.usuario || '-' %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    <% } else { %>
+      <thead><tr><th>#</th><th>Código</th><th>Produto</th><th>Marca</th><th>Total vendido</th></tr></thead>
+      <tbody>
+        <% dados.forEach(function(p, i) { %>
+        <tr><td><%= i + 1 %></td><td><%= p.codigo %></td><td><%= p.produto %></td><td><%= p.marca || '-' %></td><td><%= p.total_vendido %></td></tr>
+        <% }); %>
+      </tbody>
+    <% } %>
+  </table>
+  </div>
+  <% if (dados.length === 0) { %><p class="vazio">Nenhum registro encontrado para este relatório.</p><% } %>
+</section>
+
+<%- include('partials/footer') %>

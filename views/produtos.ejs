@@ -1,0 +1,97 @@
+<%- include('partials/header', { titulo: 'Cadastro de Produtos' }) %>
+<%- include('partials/menu', { titulo: 'Cadastro de Produtos' }) %>
+
+<% if (erro) { %><div class="alerta erro"><%= erro %></div><% } %>
+
+<section class="painel">
+  <h2><%= editando ? 'Editar produto' : 'Cadastrar produto' %></h2>
+  <form method="POST" action="/produtos/salvar" class="form-grid" onsubmit="return validarProduto()">
+    <input type="hidden" name="id" value="<%= editando ? editando.id : '' %>">
+
+    <div class="campo">
+      <label>Código *</label>
+      <input type="text" name="codigo" id="codigo" value="<%= editando ? editando.codigo : '' %>" required>
+    </div>
+    <div class="campo">
+      <label>Nome *</label>
+      <input type="text" name="nome" id="nome" value="<%= editando ? editando.nome : '' %>" required>
+    </div>
+    <div class="campo">
+      <label>Marca</label>
+      <input type="text" name="marca" value="<%= editando ? (editando.marca || '') : '' %>">
+    </div>
+    <div class="campo">
+      <label>Categoria</label>
+      <select name="categoria_id">
+        <option value="">Selecione a categoria</option>
+        <% categorias.forEach(function(c) { %>
+          <option value="<%= c.id %>" <%= editando && editando.categoria_id === c.id ? 'selected' : '' %>><%= c.nome %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Estoque mínimo</label>
+      <input type="number" name="estoque_minimo" min="0" value="<%= editando ? editando.estoque_minimo : 0 %>">
+    </div>
+    <div class="campo">
+      <label>Porcentagem de lucro (%)</label>
+      <input type="number" step="0.01" min="0" name="porcentagem_lucro" value="<%= editando ? editando.porcentagem_lucro : '0.00' %>">
+    </div>
+    <div class="campo largura-total">
+      <label>Descrição da peça</label>
+      <textarea name="descricao" rows="3"><%= editando ? (editando.descricao || '') : '' %></textarea>
+    </div>
+    <div class="acoes-form">
+      <button type="submit" class="btn btn-primario"><%= editando ? 'Salvar alterações' : 'Cadastrar produto' %></button>
+      <% if (editando) { %><a href="/produtos" class="btn btn-secundario">Cancelar</a><% } %>
+    </div>
+  </form>
+</section>
+
+<section class="painel">
+  <h2>Produtos cadastrados (<%= produtos.length %>)</h2>
+  <form method="GET" action="/produtos" class="filtros">
+    <input type="text" name="busca" placeholder="Buscar por nome, código, marca ou descrição" value="<%= filtros.busca || '' %>">
+    <select name="categoria_id">
+      <option value="">Todas as categorias</option>
+      <% categorias.forEach(function(c) { %>
+        <option value="<%= c.id %>" <%= String(filtros.categoria_id) === String(c.id) ? 'selected' : '' %>><%= c.nome %></option>
+      <% }); %>
+    </select>
+    <button class="btn btn-primario">Filtrar</button>
+    <a href="/produtos" class="btn btn-secundario">Limpar</a>
+  </form>
+
+  <div class="tabela-rolagem">
+  <table>
+    <thead>
+      <tr><th>Código</th><th>Produto</th><th>Descrição</th><th>Marca</th><th>Categoria</th><th>Mín.</th><th>Lucro</th><th>Status</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+      <% produtos.forEach(function(p) { %>
+      <tr>
+        <td><%= p.codigo %></td>
+        <td><%= p.nome %></td>
+        <td><%= p.descricao || '-' %></td>
+        <td><%= p.marca || '-' %></td>
+        <td><%= p.categoria_nome || '-' %></td>
+        <td><%= p.estoque_minimo %></td>
+        <td><%= Number(p.porcentagem_lucro || 0).toFixed(2) %>%</td>
+        <td>
+          <% if (p.quantidade <= 0) { %><span class="tag perigo">Sem estoque</span>
+          <% } else if (p.quantidade <= p.estoque_minimo) { %><span class="tag aviso">Baixo</span>
+          <% } else { %><span class="tag ok">Normal</span><% } %>
+        </td>
+        <td class="acoes">
+          <a class="btn btn-mini" href="/produtos?editar=<%= p.id %>">Editar</a>
+          <a class="btn btn-mini btn-perigo" href="/produtos/excluir/<%= p.id %>" onclick="return confirmarExclusao('produto')">Excluir</a>
+        </td>
+      </tr>
+      <% }); %>
+      <% if (produtos.length === 0) { %><tr><td colspan="9" class="vazio">Nenhum produto encontrado.</td></tr><% } %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
