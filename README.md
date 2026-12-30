@@ -1,7 +1,5 @@
-==========================================================
 AutoParts - Sistema Web de Controle de Estoque (TCC)
 Node.js + Express + EJS + MySQL
-==========================================================
 
 1) INSTALAR OS PROGRAMAS
    - Node.js (https://nodejs.org)
